@@ -1,4 +1,4 @@
-# 🐨 Koalageddon 💥
+# 🐨 Koalageddon 💥 -> THIS FOR WAS MADE IN 12/13/2026 AS AN APIC GAMES FIX ONLY. Just because epic games updated its lancher, and de app was broken. Should work now :^). Instructions on how to compile your installer added in this very document.
 <font size="3">**Legit DLC Unlocker for Steam, Epic, Origin, EA Desktop & Uplay (R1)**</font> 
 
 Welcome to the Koalageddon repository.
@@ -121,41 +121,23 @@ Follow the steps below on a **Windows 10/11 (x64)** environment to set up the re
    git clone https://github.com/YOUR_USERNAME/koalageddonEpicFix.git
    cd koalageddonEpicFix
    ```
-2. Run your dependencies script (or run the command below directly) to build and install all static libraries (`x86-windows-static` and `x64-windows-static`) via `vcpkg`:
-   ```bat
-   vcpkg install ^
-       boost-preprocessor:x86-windows-static ^
-       boost-preprocessor:x64-windows-static ^
-       cpr:x86-windows-static ^
-       cpr:x64-windows-static ^
-       nlohmann-json:x86-windows-static ^
-       nlohmann-json:x64-windows-static ^
-       polyhook2[zydis]:x86-windows-static ^
-       polyhook2[zydis]:x64-windows-static ^
-       spdlog:x86-windows-static ^
-       spdlog:x64-windows-static ^
-       tinyxml2:x86-windows-static ^
-       tinyxml2:x64-windows-static ^
-       winreg:x86-windows-static ^
-       winreg:x64-windows-static
-   ```
+
+2. Run your install_vcpkg_dependencies.bat to build and install all static libraries (`x86-windows-static` and `x64-windows-static`) via `vcpkg`:
    > **Note:** The first run of `vcpkg install` compiles all dependencies from source and may take 10 to 25 minutes depending on your CPU and connection speed.
 
 ---
 
 ### 4. Building the Project and Generating the Installer
 
-1. In the root directory of the project, run the automated build script (by double-clicking it or running it from a terminal):
-   ```bat
-   build_installer.bat
-   ```
+1. In the root directory of the project, run build_installer.bat
+
 2. The script will automatically handle:
    - Detecting `MSBuild.exe`, the installed `PlatformToolset` (`v145`/`v143`/`v142`), and Inno Setup's `ISCC.exe` compiler;
    - Building the full solution in **`Release | x86`** (`IntegrationWizard32.exe`, `Injector32.exe`, `Integration32.dll`, `Unlocker32.dll`);
    - Building the full solution in **`Release | x64`** (`Injector64.exe`, `Integration64.dll`, `Unlocker64.dll`);
    - Verifying all required binaries in `_Build\Release\`;
    - Packaging the final installer via `inno_setup.iss`.
+
 3. Once completed, the installer will be available at:
-   ```text
-   _Build\KoalageddonInstaller.exe
-   ```
+
+   .\_Build\KoalageddonInstaller.exe
