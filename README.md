@@ -72,3 +72,90 @@ This software is licensed under [Zero Clause BSD] license, terms of which are av
 [inno_setup.iss]: ./inno_setup.iss
 [Integration.rc]: ./Integration/Integration.rc
 [constants.h]: ./Common/src/constants.h
+
+## Building from Source and Generating the Installer
+
+Follow the steps below on a **Windows 10/11 (x64)** environment to set up the required tools, install dependencies, and generate the `_Build\KoalageddonInstaller.exe` installer.
+
+---
+
+### 1. Prerequisites and System Preparation
+
+1. **Run Windows Update:**
+   - Make sure Windows and its root certificates are up to date before installing Visual Studio and downloading packages via `vcpkg`.
+2. **Install Git for Windows:**
+   - Download and install from [git-scm.com](https://git-scm.com/download/win) (required to clone the repository and `vcpkg`).
+3. **Install Visual Studio (2022 or 2026) / C++ Build Tools:**
+   - Download the [Visual Studio Installer](https://visualstudio.microsoft.com/downloads/).
+   - Under **Workloads**, select **Desktop development with C++**.
+   - Under **Individual components**, make sure the following are selected:
+     - **MSVC v143** or **v145** (x64/x86 C++ build tools)
+     - **Windows 10 SDK** or **Windows 11 SDK** (e.g., `10.0.22621.0` or `10.0.26100.0`)
+4. **Install Inno Setup (6 or 7):**
+   - Download and install the latest version from [jrsoftware.org/isdl.php](https://jrsoftware.org/isdl.php) (required to compile `inno_setup.iss`).
+   - *(Optional)* Add the installation folder (e.g., `C:\Program Files (x86)\Inno Setup 6` or `C:\Program Files\Inno Setup 7`) to your system `PATH`—`build_installer.bat` also automatically detects `ISCC.exe` in default installation paths.
+
+---
+
+### 2. Setting Up `vcpkg`
+
+1. Open **Command Prompt (`cmd`)** or **PowerShell** as Administrator and clone `vcpkg` to the root of drive `C:\`:
+   ```bat
+   cd C:\
+   git clone https://github.com/microsoft/vcpkg.git
+   cd C:\vcpkg
+   .\bootstrap-vcpkg.bat
+   ```
+2. Integrate `vcpkg` globally with MSBuild/Visual Studio so static headers and libraries are picked up automatically:
+   ```bat
+   C:\vcpkg\vcpkg.exe integrate install
+   ```
+3. *(Optional)* Add `C:\vcpkg` to your Windows `PATH` environment variable so you can run `vcpkg` from any directory.
+
+---
+
+### 3. Cloning the Project and Installing Dependencies
+
+1. Clone this repository:
+   ```bat
+   git clone https://github.com/YOUR_USERNAME/koalageddonEpicFix.git
+   cd koalageddonEpicFix
+   ```
+2. Run your dependencies script (or run the command below directly) to build and install all static libraries (`x86-windows-static` and `x64-windows-static`) via `vcpkg`:
+   ```bat
+   vcpkg install ^
+       boost-preprocessor:x86-windows-static ^
+       boost-preprocessor:x64-windows-static ^
+       cpr:x86-windows-static ^
+       cpr:x64-windows-static ^
+       nlohmann-json:x86-windows-static ^
+       nlohmann-json:x64-windows-static ^
+       polyhook2[zydis]:x86-windows-static ^
+       polyhook2[zydis]:x64-windows-static ^
+       spdlog:x86-windows-static ^
+       spdlog:x64-windows-static ^
+       tinyxml2:x86-windows-static ^
+       tinyxml2:x64-windows-static ^
+       winreg:x86-windows-static ^
+       winreg:x64-windows-static
+   ```
+   > **Note:** The first run of `vcpkg install` compiles all dependencies from source and may take 10 to 25 minutes depending on your CPU and connection speed.
+
+---
+
+### 4. Building the Project and Generating the Installer
+
+1. In the root directory of the project, run the automated build script (by double-clicking it or running it from a terminal):
+   ```bat
+   build_installer.bat
+   ```
+2. The script will automatically handle:
+   - Detecting `MSBuild.exe`, the installed `PlatformToolset` (`v145`/`v143`/`v142`), and Inno Setup's `ISCC.exe` compiler;
+   - Building the full solution in **`Release | x86`** (`IntegrationWizard32.exe`, `Injector32.exe`, `Integration32.dll`, `Unlocker32.dll`);
+   - Building the full solution in **`Release | x64`** (`Injector64.exe`, `Integration64.dll`, `Unlocker64.dll`);
+   - Verifying all required binaries in `_Build\Release\`;
+   - Packaging the final installer via `inno_setup.iss`.
+3. Once completed, the installer will be available at:
+   ```text
+   _Build\KoalageddonInstaller.exe
+   ```

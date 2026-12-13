@@ -135,13 +135,16 @@ map<int, PlatformInstallation> IntegrationWizard::getInstalledPlatforms()
 		{
 			auto platformPath = absolute(getReg(key, value));
 
-			// Epic binaries are located in sub-directories
-			if(name == EPIC_GAMES_32_NAME)
-				platformPath /= R"(Launcher\Portal\Binaries\Win32)";
-			else if(name == EPIC_GAMES_64_NAME)
-				platformPath /= R"(Launcher\Portal\Binaries\Win64)";
-			else if(name == ORIGIN_NAME || name==EA_DESKTOP_NAME) // Origin & EA Desktop store path to exe
+			// Se o valor do registro já for o caminho de um arquivo (.exe), usa o diretório dele
+			if(std::filesystem::is_regular_file(platformPath))
+			{
 				platformPath = platformPath.parent_path();
+			}
+			else if(name == ORIGIN_NAME || name == EA_DESKTOP_NAME)
+			{
+				// Origin & EA Desktop store path to exe
+				platformPath = platformPath.parent_path();
+			}
 
 			if(std::filesystem::exists(platformPath))
 				installedPlatforms[platformID++] = PlatformInstallation{ platformPath, architecture, process, stow(name) };
@@ -156,4 +159,3 @@ map<int, PlatformInstallation> IntegrationWizard::getInstalledPlatforms()
 
 	return installedPlatforms;
 }
-

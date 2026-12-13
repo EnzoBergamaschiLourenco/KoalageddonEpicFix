@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "util.h"
 #include "Logger.h"
 #include "constants.h"
@@ -50,7 +50,7 @@ wstring getProcessName(DWORD pid)
 	auto hProcess = OpenProcess(PROCESS_QUERY_INFORMATION, FALSE, pid);
 	if(hProcess == NULL)
 	{
-		logger->error("Failed to open handle to a process with id: {}. Error code: 0x{0:}", pid, GetLastError());
+		logger->error("Failed to open handle to a process with id: {}. Error code: 0x{:X}", pid, GetLastError());
 		return defaultName;
 	}
 
@@ -58,7 +58,7 @@ wstring getProcessName(DWORD pid)
 	auto result = GetModuleFileNameEx(hProcess, NULL, buffer, MAX_PATH);
 	if(result == NULL)
 	{
-		logger->error("Failed to get process name with id: {}s. Error code: 0x{0:}", pid, GetLastError());
+		logger->error("Failed to get process name with id: {}s. Error code: 0x{:X}", pid, GetLastError());
 		return defaultName;
 	}
 
@@ -130,7 +130,7 @@ path getPathFromRegistry(string value)
 		auto message = fmt::format(
 			"Failed to read the value of '{}' from the registry.\n"\
 			"You have to run the Integration Wizard to fix this issue.\n" \
-			"Exception message: {}", e.what()
+			"Exception message: {}", value, e.what()
 		);
 		showFatalError(message, true);
 		return "";
@@ -287,7 +287,7 @@ void showFatalError(string message, bool terminate, bool showLastError)
 	if(showLastError) {
 		message = fmt::format("{}\nLast error: 0x{:X}", message, GetLastError());
 	}
-	logger->error(message);
+	logger->error("{}", message);
 	MessageBoxA(
 		nullptr, 
 		message.c_str(),
@@ -303,7 +303,7 @@ void showFatalError(string message, bool terminate, bool showLastError)
 void showInfo(string message, string title, bool shouldLog)
 {
 	if(shouldLog)
-		logger->info(message);
+		logger->info("{}", message);
 
 	MessageBoxA(NULL, message.c_str(), title.c_str(), MB_ICONINFORMATION | MB_OK);
 }

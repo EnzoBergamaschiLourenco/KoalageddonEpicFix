@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "UpdateChecker.h"
 #include "Logger.h"
 #include "constants.h"
@@ -13,7 +13,7 @@ void UpdateChecker::checkForUpdates()
 		{
 			logger->error(
 				"Failed to check for updates. ErrorCode: {}. StatusCode: {}. Message: {}",
-				r.error.code, r.status_code, r.error.message
+				static_cast<int>(r.error.code), r.status_code, r.error.message
 			);
 			return;
 		}

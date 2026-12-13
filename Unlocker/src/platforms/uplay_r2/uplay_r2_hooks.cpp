@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "uplay_r2_hooks.h"
 #include "platforms/uplay_r2/UplayR2.h"
 
@@ -66,7 +66,7 @@ int UPC_ProductListFree(void* context, ProductList* inProductList)
 
 void ProductListGetCallback(unsigned long arg1, void* data)
 {
-	logger->debug("{} -> arg1: {}, data: {}", arg1, data);
+	logger->debug("ProductListGetCallback -> arg1: {}, data: {}", arg1, data);
 
 	auto callbackContainer = (CallbackContainer*) data;
 
@@ -80,7 +80,7 @@ void ProductListGetCallback(unsigned long arg1, void* data)
 
 		logger->debug(
 			"\tApp ID: {}, Type: {}, Mystery1: {}, Mystery2: {}, Always0: {}, Always3: {}",
-			product->appid, product->type, product->mystery1, product->mystery2, product->always_0, product->always_3
+			product->appid, static_cast<int>(product->type), product->mystery1, product->mystery2, product->always_0, product->always_3
 		);
 
 		if(!(vectorContains(dlcs, product->appid) || vectorContains(items, product->appid)))
@@ -136,4 +136,3 @@ int UPC_ProductListGet(
 	GET_ORIGINAL_FUNC(UPC_ProductListGet);
 	return proxyFunc(context, inOptUserIdUtf8, filter, &callbackContainer->legitProductList, ProductListGetCallback, callbackContainer);
 }
-

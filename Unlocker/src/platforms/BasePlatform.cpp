@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "BasePlatform.h"
 
 void BasePlatform::init()
@@ -75,7 +75,7 @@ void BasePlatform::installDetourHook(void* hookedFunc, const char* funcName, voi
 	auto& hooks = getPlatformHooks();
 
 	hooks.push_back(make_unique<Detour>
-		((char*) funcAddress, (char*) hookedFunc, &trampolineMap[funcName], disassembler)
+		((uint64_t) funcAddress, (uint64_t) hookedFunc, &trampolineMap[funcName])
 	);
 
 	if(hooks.back()->hook())
@@ -96,7 +96,7 @@ void BasePlatform::installDetourHook(void* hookedFunc, const char* funcName)
 	if(auto original_func_address = GetProcAddress(handle, funcName))
 	{
 		hooks.push_back(make_unique<Detour>
-			((char*) original_func_address, (char*) hookedFunc, &trampolineMap[funcName], disassembler)
+			((uint64_t) original_func_address, (uint64_t) hookedFunc, &trampolineMap[funcName])
 		);
 
 		if(hooks.back()->hook())
@@ -121,7 +121,7 @@ void BasePlatform::installIatHook(void* hookedFunc, const char* funcName)
 	auto& hooks = getPlatformHooks();
 
 	hooks.push_back(make_unique<PLH::IatHook>
-		(moduleName, funcName, (char*) hookedFunc, &trampolineMap[funcName], L"")
+		(moduleName, funcName, (uint64_t) hookedFunc, &trampolineMap[funcName], L"")
 	);
 
 	if(hooks.back()->hook())
@@ -141,7 +141,7 @@ void BasePlatform::installEatHook(void* hookedFunc, const char* funcName)
 	auto& hooks = getPlatformHooks();
 
 	hooks.push_back(make_unique<PLH::EatHook>
-		(funcName, stow(moduleName), (char*) hookedFunc, &trampolineMap[funcName])
+		(funcName, stow(moduleName), (uint64_t) hookedFunc, &trampolineMap[funcName])
 	);
 
 	if(hooks.back()->hook())

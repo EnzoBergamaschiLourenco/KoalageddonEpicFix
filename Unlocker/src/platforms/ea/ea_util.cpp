@@ -1,4 +1,4 @@
-#include "pch.h"
+﻿#include "pch.h"
 #include "ea_util.h"
 #include "util.h"
 #include "Logger.h"
@@ -47,7 +47,7 @@ void fetchEntitlements()
 
 	if(r.status_code != 200)
 	{
-		logger->error("Failed to fetch Origin entitlements: {} - {}", r.error.code, r.error.message);
+		logger->error("Failed to fetch Origin entitlements: {} - {}", static_cast<int>(r.error.code), r.error.message);
 		return;
 	}
 
@@ -232,7 +232,7 @@ bool modifyEntitlementReponse(const string& data, string* out)
 	xmlDoc.Print(&printer);
 
 	logger->debug("Modified response: \n{}", printer.CStr());
-	logger->info("Inserted {} entitlements: {}", inserted);
+	logger->info("Inserted {} entitlements", inserted);
 
 	*out = printer.CStr(); // copy constructor
 	return true;
